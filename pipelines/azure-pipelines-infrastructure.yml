@@ -4,9 +4,11 @@
 # https://aka.ms/yaml
 
 trigger:
-- main
+  branches:
+    include:
+      - main
 
-paths:
+  paths:
     include:
       - terraform/infrastructure/*
       - pipelines/azure-pipelines-infrastructure.yml
@@ -19,6 +21,9 @@ variables:
   azureServiceConnection: 'sc-employee-devsecops-new'
 
 steps:
+  - task: TerraformInstaller@1
+    inputs:
+      terraformVersion: 'latest'
   - task: TerraformTask@5
     inputs:
       provider: 'azurerm'
