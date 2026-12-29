@@ -1,6 +1,8 @@
-trigger: none
-pr: none
-
+trigger:
+  branches:
+    include:
+      - main
+      
 pool:
   vmImage: ubuntu-latest
 
@@ -22,20 +24,20 @@ steps:
       curl -fsSLo /tmp/terraform.zip \
         "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
       unzip -o /tmp/terraform.zip -d /usr/local/bin/
+
       terraform version
 
-      # Terraform state storage settings
       RESOURCE_GROUP="rg-employee-tfstate"
       STORAGE_ACCOUNT="stempdevsecopsstate"
       CONTAINER="tfstate"
       STATE_KEY="bootstrap.tfstate"
 
-      # Check whether the storage account already exists
+      # Check whether the state storage account exists
       if az storage account show \
         --resource-group "$RESOURCE_GROUP" \
         --name "$STORAGE_ACCOUNT" >/dev/null 2>&1; then
 
-        echo "Terraform state storage account exists."
+        echo "Existing state storage account found."
 
         STORAGE_KEY=$(az storage account keys list \
           --resource-group "$RESOURCE_GROUP" \
@@ -53,7 +55,14 @@ steps:
           --query exists -o tsv)
 
         if [ "$STATE_EXISTS" = "true" ]; then
-          echo "Existing remote Terraform state found."
+
+          echo "Remote state found. Initializing Terraform backend."
+
+          cat > backend.tf <<EOF
+      terraform {
+        backend "azurerm" {}
+      }
+      EOF
 
           terraform init -reconfigure \
             -backend-config="resource_group_name=$RESOURCE_GROUP" \
@@ -66,20 +75,21 @@ steps:
           terraform apply -auto-approve tfplan
 
         else
-          echo "ERROR: Storage exists but the Terraform state blob is missing."
-          echo "Stopping to avoid accidentally recreating existing resources."
+          echo "ERROR: Storage account exists but remote state blob is missing."
+          echo "Stopping to protect existing resources."
           exit 1
         fi
 
       else
-        echo "First run: creating Terraform state storage."
 
-        terraform init -backend=false
+        echo "First run: using local Terraform state."
+
+        terraform init
         terraform validate
         terraform plan -out=tfplan
         terraform apply -auto-approve tfplan
 
-        echo "Migrating initial Terraform state to Azure Storage."
+        echo "Retrieving storage account key."
 
         STORAGE_KEY=$(az storage account keys list \
           --resource-group "$RESOURCE_GROUP" \
@@ -88,11 +98,20 @@ steps:
 
         export ARM_ACCESS_KEY="$STORAGE_KEY"
 
+        echo "Creating backend configuration for state migration."
+
+        cat > backend.tf <<EOF
+      terraform {
+        backend "azurerm" {}
+      }
+      EOF
+
         terraform init -migrate-state \
           -backend-config="resource_group_name=$RESOURCE_GROUP" \
           -backend-config="storage_account_name=$STORAGE_ACCOUNT" \
           -backend-config="container_name=$CONTAINER" \
           -backend-config="key=$STATE_KEY"
 
-        echo "Remote Terraform state migration completed."
+        echo "Terraform state successfully migrated to Azure Storage."
+
       fi
