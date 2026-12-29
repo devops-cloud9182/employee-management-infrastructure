@@ -49,5 +49,14 @@ steps:
       workingDirectory: '$(terraformWorkingDirectory)'
       commandOptions: '-out=tfplan'
       environmentServiceNameAzureRM: 'sc-employee-devsecops-new'
-
+  - task: TerraformTask@5
+    displayName: Terraform Apply
+    condition: and(succeeded(), eq(variables['terraformPlan.changesPresent'], 'true'))
+    inputs:
+      provider: 'azurerm'
+      command: 'apply'
+      workingDirectory: '$(terraformWorkingDirectory)'
+      commandOptions: 'tfplan'
+      environmentServiceNameAzureRM: 'sc-employee-devsecops-new'
+  
   
