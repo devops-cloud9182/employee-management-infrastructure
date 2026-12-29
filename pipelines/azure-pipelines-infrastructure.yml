@@ -6,6 +6,11 @@
 trigger:
 - main
 
+paths:
+    include:
+      - terraform/infrastructure/*
+      - pipelines/azure-pipelines-infrastructure.yml
+
 pool:
   vmImage: ubuntu-latest
 

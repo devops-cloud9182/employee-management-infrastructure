@@ -3,6 +3,11 @@ trigger:
     include:
       - main
 
+  paths:
+    include:
+      - terraform/bootstrap/*
+      - pipelines/azure-pipelines-bootstrap.yml
+
 pool:
   vmImage: ubuntu-latest
 
