@@ -15,6 +15,8 @@ provider "azurerm" {
   features {}
 }
 
+data "azurerm_client_config" "current" {}
+
 # Resource Group
 resource "azurerm_resource_group" "main" {
   name     = "rg-employee-devsecops"
@@ -69,4 +71,29 @@ resource "azurerm_role_assignment" "aks_acr_pull" {
   scope                = azurerm_container_registry.main.id
   role_definition_name = "AcrPull"
   principal_id         = azurerm_kubernetes_cluster.main.kubelet_identity[0].object_id
+}
+
+# Azure Key Vault
+resource "azurerm_key_vault" "main" {
+  name                = "kv-emp-devsecops-9182"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  tenant_id           = data.azurerm_client_config.current.tenant_id
+  sku_name            = "standard"
+
+  enable_rbac_authorization  = true
+  soft_delete_retention_days = 7
+  purge_protection_enabled   = true
+
+  tags = {
+    project    = "EmployeeManagement"
+    managed_by = "Terraform"
+  }
+}
+
+# Allow Azure DevOps pipeline to read Key Vault secrets
+resource "azurerm_role_assignment" "pipeline_key_vault_secrets_user" {
+  scope                = azurerm_key_vault.main.id
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = data.azurerm_client_config.current.object_id
 }

@@ -32,3 +32,13 @@ output "aks_kubelet_identity" {
   description = "AKS kubelet managed identity"
   value       = azurerm_kubernetes_cluster.main.kubelet_identity[0].object_id
 }
+
+output "key_vault_name" {
+  description = "Azure Key Vault name"
+  value       = azurerm_key_vault.main.name
+}
+
+output "key_vault_id" {
+  description = "Azure Key Vault resource ID"
+  value       = azurerm_key_vault.main.id
+}
