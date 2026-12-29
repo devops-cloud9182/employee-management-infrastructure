@@ -2,7 +2,7 @@ trigger:
   branches:
     include:
       - main
-      
+
 pool:
   vmImage: ubuntu-latest
 
@@ -106,7 +106,7 @@ steps:
       }
       EOF
 
-        terraform init -migrate-state \
+        terraform init -migrate-state -force-copy  \
           -backend-config="resource_group_name=$RESOURCE_GROUP" \
           -backend-config="storage_account_name=$STORAGE_ACCOUNT" \
           -backend-config="container_name=$CONTAINER" \
