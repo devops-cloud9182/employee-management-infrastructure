@@ -9,13 +9,17 @@ trigger:
 pool:
   vmImage: ubuntu-latest
 
+variables:
+  terraformWorkingDirectory: '$(Build.SourcesDirectory)/terraform/infrastructure'
+  azureServiceConnection: 'sc-employee-devsecops-new'
+
 steps:
   - task: TerraformTask@5
     inputs:
       provider: 'azurerm'
       command: 'init'
-      workingDirectory: '$(System.DefaultWorkingDirectory)/terraform/infrastructure'
-      backendServiceArm: 'sc-employee-devsecops-new'
+      workingDirectory: '$(terraformWorkingDirectory)'
+      backendServiceArm: '$(azureServiceConnection)'
       backendAzureRmStorageAccountName: 'stempdevsecopsstate'
       backendAzureRmContainerName: 'tfstate'
       backendAzureRmKey: 'infrastructure.tfstate'
