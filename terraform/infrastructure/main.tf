@@ -54,6 +54,10 @@ resource "azurerm_kubernetes_cluster" "main" {
     name       = "system"
     node_count = 2
     vm_size    = "Standard_D2s_v6"
+
+    upgrade_settings {
+    max_surge = "10%"
+  }
   }
 
   identity {
