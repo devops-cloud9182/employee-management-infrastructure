@@ -61,6 +61,7 @@ resource "azurerm_kubernetes_cluster" "main" {
   }
   oms_agent {
     log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+      msi_auth_for_monitoring_enabled = true
   }
   
 
