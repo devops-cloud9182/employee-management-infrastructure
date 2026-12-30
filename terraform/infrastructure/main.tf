@@ -59,6 +59,10 @@ resource "azurerm_kubernetes_cluster" "main" {
     max_surge = "10%"
   }
   }
+  oms_agent {
+    log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+  }
+  
 
   identity {
     type = "SystemAssigned"
