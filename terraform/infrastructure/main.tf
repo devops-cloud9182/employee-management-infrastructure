@@ -19,25 +19,25 @@ data "azurerm_client_config" "current" {}
 
 # Resource Group
 resource "azurerm_resource_group" "main" {
-  name     = "rg-employee-devsecops"
+  name     = "rg-aks-acr-devsecops"
   location = "centralindia"
 
   tags = {
-    project    = "EmployeeManagement"
+    project    = "DemoAKS"
     managed_by = "Terraform"
   }
 }
 
 # Azure Container Registry
 resource "azurerm_container_registry" "main" {
-  name                = "empdevsecops9182"
+  name                = "acrdevsecops9182"
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
   sku                 = "Basic"
   admin_enabled       = false
 
   tags = {
-    project    = "EmployeeManagement"
+    project    = "aksDemo"
     managed_by = "Terraform"
   }
 }
@@ -45,10 +45,10 @@ resource "azurerm_container_registry" "main" {
 
 # Azure Kubernetes Service
 resource "azurerm_kubernetes_cluster" "main" {
-  name                = "aks-employee-devsecops"
+  name                = "aks-acr-devsecops"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
-  dns_prefix          = "employee-devsecops"
+  dns_prefix          = "aks-acr-devsecops"
 
   default_node_pool {
     name       = "system"
@@ -59,10 +59,7 @@ resource "azurerm_kubernetes_cluster" "main" {
     max_surge = "10%"
   }
   }
-  oms_agent {
-    log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
-      msi_auth_for_monitoring_enabled = true
-  }
+  
   
 
   identity {
@@ -70,7 +67,7 @@ resource "azurerm_kubernetes_cluster" "main" {
   }
 
   tags = {
-    project    = "EmployeeManagement"
+    project    = "AKSDemo"
     managed_by = "Terraform"
   }
 }
@@ -86,7 +83,7 @@ resource "azurerm_role_assignment" "aks_acr_pull" {
 
 # Azure Key Vault
 resource "azurerm_key_vault" "main" {
-  name                = "kv-emp-devsecops-9182"
+  name                = "kv-acr-aks-devsecops-9182"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
   tenant_id           = data.azurerm_client_config.current.tenant_id
@@ -97,7 +94,7 @@ resource "azurerm_key_vault" "main" {
   purge_protection_enabled   = true
 
   tags = {
-    project    = "EmployeeManagement"
+    project    = "ACRDemo"
     managed_by = "Terraform"
   }
 }
