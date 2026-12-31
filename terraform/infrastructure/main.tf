@@ -82,19 +82,7 @@ resource "azurerm_role_assignment" "aks_acr_pull" {
   principal_id         = azurerm_kubernetes_cluster.main.kubelet_identity[0].object_id
 }
 
-# Log Analytics workspace for AKS monitoring
-resource "azurerm_log_analytics_workspace" "main" {
-  name                = "law-employee-devsecops"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
-  sku                 = "PerGB2018"
-  retention_in_days   = 30
 
-  tags = {
-    project    = "EmployeeManagement"
-    managed_by = "Terraform"
-  }
-}
 
 # Azure Key Vault
 resource "azurerm_key_vault" "main" {
